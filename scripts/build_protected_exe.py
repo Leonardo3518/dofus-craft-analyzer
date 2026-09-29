@@ -135,19 +135,38 @@ exe = EXE(
     dist_exe = ROOT_DIR / "dist" / "DofusCraftAnalyzer.exe"
     root_exe = ROOT_DIR / "DofusCraftAnalyzer.exe"
     if dist_exe.exists():
-        print("\n[3/4] Atualizando executável oficial na raiz...")
+        print("\n[3/5] Atualizando executável oficial na raiz...")
         shutil.copy2(dist_exe, root_exe)
         print(f"✅ Executável atualizado com sucesso: {root_exe}")
 
+    # 5. Criar ZIP oficial atualizado para distribuição aos clientes
+    print("\n[4/5] Empacotando DofusCraftAnalyzer_v1.0.0.zip para distribuição...")
+    import zipfile
+    zip_path = ROOT_DIR / "DofusCraftAnalyzer_v1.0.0.zip"
+    files_to_zip = [
+        "DofusCraftAnalyzer.exe",
+        "crafting_database.db",
+        "license_config.json",
+        "servers_config.json",
+        "Executar_Craft_Analyzer.bat"
+    ]
+    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
+        for fname in files_to_zip:
+            fpath = ROOT_DIR / fname
+            if fpath.exists():
+                zf.write(fpath, arcname=fname)
+                print(f"  + Adicionado ao ZIP: {fname}")
+    print(f"✅ Pacote ZIP atualizado com sucesso: {zip_path.stat().st_size / (1024*1024):.1f} MB")
+
     # Limpeza de arquivos temporários de build
-    print("\n[4/4] Limpando diretórios temporários...")
+    print("\n[5/5] Limpando diretórios temporários...")
     if obf_dir.exists():
         shutil.rmtree(obf_dir, ignore_errors=True)
     if spec_path.exists():
         spec_path.unlink()
 
     print("\n" + "=" * 65)
-    print("🎉 SUCESSO! Executável criptografado e pronto para distribuição.")
+    print("🎉 SUCESSO! Executável e ZIP atualizados e prontos para distribuição.")
     print("=" * 65)
 
 

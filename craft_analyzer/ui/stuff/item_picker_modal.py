@@ -38,6 +38,7 @@ class ItemPickerModal(ctk.CTkToplevel):
         self.transient(master)
         self.grab_set()
 
+        self._last_search_query = None
         self._build_ui()
         self._load_items()
 
@@ -100,14 +101,19 @@ class ItemPickerModal(ctk.CTkToplevel):
     def _on_search_key(self, event):
         if self._search_timer:
             self.after_cancel(self._search_timer)
-        self._search_timer = self.after(250, self._load_items)
+        self._search_timer = self.after(160, self._load_items)
 
     def _load_items(self):
+        query = self.entry_search.get().strip()
+        lvl_choice = self.combo_lvl.get()
+        cache_key = (query, lvl_choice)
+        if cache_key == self._last_search_query:
+            return
+        self._last_search_query = cache_key
+
         for w in self.scroll_results.winfo_children():
             w.destroy()
 
-        query = self.entry_search.get().strip()
-        lvl_choice = self.combo_lvl.get()
         max_lvl = 200 if lvl_choice == "Todos" else int(lvl_choice)
 
         items = self.engine.get_items_for_slot(
@@ -115,7 +121,7 @@ class ItemPickerModal(ctk.CTkToplevel):
             query=query,
             min_lvl=1,
             max_lvl=max_lvl,
-            limit=60
+            limit=25
         )
 
         if not items:
@@ -141,14 +147,15 @@ class ItemPickerModal(ctk.CTkToplevel):
         nivel = it["nivel"]
         tipo_nome = it["tipo_nome"]
 
-        # Carrega dados do item para prévia de atributos
-        details = self.engine.load_item(item_id)
-        if details:
-            details.shop_price = shop_price
-        stats_preview = ""
-        if details and details.stats:
-            top_stats = [st.display_text for st in details.stats[:4]]
-            stats_preview = " • ".join(top_stats)
+        # Prévia rápida de atributos pré-computada em memória
+        stats_preview = it.get("stats_preview", "")
+        if not stats_preview:
+            details = self.engine.load_item(item_id)
+            if details and details.stats:
+                top_stats = [st.display_text for st in details.stats[:4]]
+                stats_preview = " • ".join(top_stats)
+        else:
+            details = None
 
         is_current = (item_id == self.current_item_id)
         bg_col = ("#DBEAFE", "#2E3440") if is_current else ("#F3F4F6", "#21222C")

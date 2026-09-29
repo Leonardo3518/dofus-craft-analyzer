@@ -125,6 +125,70 @@ class StuffEngine:
         self.sets_dir = DATA_DIR / "dofusdb-export-20260915-210900" / "01-items" / "item-sets" / "by-id"
         self._items_cache: Dict[int, EquippedItem] = {}
         self._sets_cache: Dict[int, Dict[str, Any]] = {}
+        self._items_by_slot: Dict[SlotId, List[Dict[str, Any]]] = {}
+        self._preloaded: bool = False
+        self._preload_equipment()
+
+    def _preload_equipment(self):
+        """Carrega todos os equipamentos do banco SQLite para memória RAM para buscas instantâneas (0ms)."""
+        if self._preloaded:
+            return
+        try:
+            with self.repository._get_connection() as conn:
+                check = conn.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table' AND name='equipment_cache'"
+                ).fetchone()
+                if not check:
+                    return
+
+                rows = conn.execute(
+                    "SELECT id, nome, nivel, tipo_id, tipo_nome, item_set_id, set_name, stats_preview, ap_cost, range_str, critical_bonus, pods FROM equipment_cache ORDER BY nivel DESC, nome ASC"
+                ).fetchall()
+
+                by_tipo: Dict[int, List[Dict[str, Any]]] = {}
+                for r in rows:
+                    entry = {
+                        "id": r["id"],
+                        "nome": r["nome"],
+                        "name_lower": (r["nome"] or "").lower(),
+                        "nivel": r["nivel"],
+                        "tipo_id": r["tipo_id"],
+                        "tipo_nome": r["tipo_nome"] or "",
+                        "item_set_id": r["item_set_id"],
+                        "set_name": r["set_name"] or "",
+                        "stats_preview": r["stats_preview"] or "",
+                        "ap_cost": r["ap_cost"] or 0,
+                        "range_str": r["range_str"] or "",
+                        "critical_bonus": r["critical_bonus"] or 0,
+                        "peso_pods": r["pods"] or 0
+                    }
+                    by_tipo.setdefault(r["tipo_id"], []).append(entry)
+
+                for slot_id, slot_def in SLOT_DEFINITIONS.items():
+                    slot_items = []
+                    for t in slot_def["tipos"]:
+                        if t in by_tipo:
+                            slot_items.extend(by_tipo[t])
+                    slot_items.sort(key=lambda x: (-x["nivel"], x["nome"]))
+                    self._items_by_slot[slot_id] = slot_items
+
+                # Carrega também conjuntos de panóplias da tabela SQLite
+                check_sets = conn.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table' AND name='item_sets_cache'"
+                ).fetchone()
+                if check_sets:
+                    set_rows = conn.execute("SELECT id, name, items_json, effects_json FROM item_sets_cache").fetchall()
+                    for sr in set_rows:
+                        self._sets_cache[sr["id"]] = {
+                            "id": sr["id"],
+                            "name": {"pt": sr["name"]},
+                            "items": json.loads(sr["items_json"] or "[]"),
+                            "effects": json.loads(sr["effects_json"] or "[]")
+                        }
+
+                self._preloaded = True
+        except Exception:
+            pass
 
     def get_items_for_slot(
         self,
@@ -132,9 +196,25 @@ class StuffEngine:
         query: str = "",
         min_lvl: int = 1,
         max_lvl: int = 200,
-        limit: int = 60
+        limit: int = 25
     ) -> List[Dict[str, Any]]:
-        """Busca itens válidos para equipar no slot especificado."""
+        """Busca instantânea (<1ms) em memória dos itens válidos para equipar no slot."""
+        if not self._preloaded:
+            self._preload_equipment()
+
+        cached_items = self._items_by_slot.get(slot_id)
+        if cached_items is not None:
+            q = query.strip().lower()
+            res = []
+            for it in cached_items:
+                if min_lvl <= it["nivel"] <= max_lvl:
+                    if not q or q in it["name_lower"]:
+                        res.append(it)
+                        if len(res) >= limit:
+                            break
+            return res
+
+        # Fallback para consulta SQL caso o cache de memória não esteja ativo
         tipos = SLOT_DEFINITIONS[slot_id]["tipos"]
         placeholders = ",".join("?" * len(tipos))
         params: List[Any] = list(tipos)
@@ -163,6 +243,7 @@ class StuffEngine:
             {
                 "id": r["id"],
                 "nome": r["nome"],
+                "name_lower": (r["nome"] or "").lower(),
                 "nivel": r["nivel"],
                 "tipo_id": r["tipo_id"],
                 "tipo_nome": r["tipo_nome"] or "",
@@ -172,13 +253,55 @@ class StuffEngine:
         ]
 
     def load_item(self, item_id: int) -> Optional[EquippedItem]:
-        """Carrega e analisa os dados e efeitos de um item do disco."""
+        """Carrega e analisa os dados e efeitos de um item (RAM -> SQLite -> Disco)."""
         if item_id in self._items_cache:
             return self._items_cache[item_id]
 
+        # 1. Carrega velozmente do SQLite compilado
+        try:
+            with self.repository._get_connection() as conn:
+                row = conn.execute(
+                    """SELECT id, nome, nivel, tipo_id, tipo_nome, item_set_id, set_name, 
+                              stats_json, ap_cost, range_str, critical_bonus, pods 
+                       FROM equipment_cache WHERE id = ?""",
+                    (item_id,)
+                ).fetchone()
+
+            if row:
+                stats = []
+                raw_stats = json.loads(row["stats_json"] or "[]")
+                for s in raw_stats:
+                    stats.append(ItemStat(
+                        stat_key=s["key"],
+                        label=s["label"],
+                        min_val=s["min"],
+                        max_val=s["max"],
+                        is_negative=s.get("neg", False),
+                        is_damage_line=s.get("dmg", False)
+                    ))
+
+                equipped_item = EquippedItem(
+                    item_id=row["id"],
+                    name=row["nome"],
+                    level=row["nivel"],
+                    type_id=row["tipo_id"],
+                    type_name=row["tipo_nome"] or "",
+                    item_set_id=row["item_set_id"],
+                    set_name=row["set_name"] or "",
+                    stats=stats,
+                    ap_cost=row["ap_cost"] or 0,
+                    range_str=row["range_str"] or "",
+                    critical_bonus=row["critical_bonus"] or 0,
+                    pods=row["pods"] or 0
+                )
+                self._items_cache[item_id] = equipped_item
+                return equipped_item
+        except Exception:
+            pass
+
+        # 2. Fallback para disco JSON
         file_path = self.items_dir / f"{item_id}.json"
         if not file_path.exists():
-            # Tenta carregar informações básicas do banco de dados
             basic = self.repository.get_item_by_id(item_id)
             if not basic:
                 return None
@@ -324,6 +447,27 @@ class StuffEngine:
     def _get_set_data(self, set_id: int) -> Optional[Dict[str, Any]]:
         if set_id in self._sets_cache:
             return self._sets_cache[set_id]
+
+        # 1. Tenta carregar do SQLite compilado
+        try:
+            with self.repository._get_connection() as conn:
+                row = conn.execute(
+                    "SELECT id, name, items_json, effects_json FROM item_sets_cache WHERE id = ?",
+                    (set_id,)
+                ).fetchone()
+            if row:
+                data = {
+                    "id": row["id"],
+                    "name": {"pt": row["name"]},
+                    "items": json.loads(row["items_json"] or "[]"),
+                    "effects": json.loads(row["effects_json"] or "[]")
+                }
+                self._sets_cache[set_id] = data
+                return data
+        except Exception:
+            pass
+
+        # 2. Fallback para disco JSON
         path = self.sets_dir / f"{set_id}.json"
         if not path.exists():
             return None

@@ -463,9 +463,9 @@ class StuffView(ctk.CTkFrame):
     def _refresh_saved_builds_menu(self):
         saved = self.engine.list_saved_builds()
         names = [b.get("name") for b in saved if b.get("name")]
-        if not names:
-            names = ["Minhas Builds..."]
-        self.combo_saved_builds.configure(values=names)
+        values = ["📁 Minhas Builds..."] + names if names else ["Minhas Builds..."]
+        self.combo_saved_builds.configure(values=values)
+        self.combo_saved_builds.set("📁 Minhas Builds...")
 
     def _handle_save_build(self):
         default_name = f"{self.current_class_name} Nv. {self.build.level}"
@@ -475,56 +475,63 @@ class StuffView(ctk.CTkFrame):
         success = self.engine.save_build(name, self.build, class_name=self.current_class_name)
         if success:
             self._refresh_saved_builds_menu()
-            self.combo_saved_builds.set(name)
-            messagebox.showinfo("Build Salva", f"✅ Build '{name}' salva com sucesso!", parent=self)
+            self.combo_saved_builds.set(name.strip())
+            messagebox.showinfo("Build Salva", f"✅ Build '{name.strip()}' salva com sucesso!", parent=self)
         else:
             messagebox.showerror("Erro", "Não foi possível salvar a build.", parent=self)
 
     def _handle_load_build(self, choice: str):
-        if choice in ("Minhas Builds...", "Nenhuma build salva"):
+        if not choice or choice in ("📁 Minhas Builds...", "Minhas Builds...", "Nenhuma build salva"):
             return
-        res = self.engine.load_build(choice)
-        if not res:
-            return
-        loaded_build, class_name = res
-        self.build = loaded_build
-        self.entry_level.delete(0, "end")
-        self.entry_level.insert(0, str(self.build.level))
+        try:
+            res = self.engine.load_build(choice)
+            if not res:
+                messagebox.showwarning("Aviso", f"Não foi possível carregar a build '{choice}'.", parent=self)
+                return
+            loaded_build, class_name = res
+            self.build = loaded_build
+            self.entry_level.delete(0, "end")
+            self.entry_level.insert(0, str(self.build.level))
 
-        # Atualiza classe se especificada
-        if class_name:
-            for c_id, c_name, _, _ in CLASSES_DOFUS:
-                if c_name.lower() == class_name.lower():
-                    self.current_class_id = c_id
-                    self.current_class_name = c_name
-                    self._update_class_avatar()
-                    break
+            # Atualiza classe se especificada
+            if class_name:
+                for c_id, c_name in CLASSES_DOFUS.items():
+                    if c_name.lower() == class_name.lower():
+                        self.current_class_id = c_id
+                        self.current_class_name = c_name
+                        self._update_class_avatar()
+                        break
 
-        # Atualiza widgets de slots
-        for s_id, sw in self.slot_widgets.items():
-            item = self.build.equipped.get(s_id)
-            sw.set_item(item)
+            # Atualiza widgets de slots
+            for s_id, sw in self.slot_widgets.items():
+                item = self.build.equipped.get(s_id)
+                sw.set_item(item)
 
-        # Atualiza painel de atributos
-        self.stats_panel.build.level = self.build.level
-        self.stats_panel.build.base_vitality = self.build.base_vitality
-        self.stats_panel.build.base_strength = self.build.base_strength
-        self.stats_panel.build.base_intelligence = self.build.base_intelligence
-        self.stats_panel.build.base_chance = self.build.base_chance
-        self.stats_panel.build.base_agility = self.build.base_agility
-        self.stats_panel.build.base_wisdom = self.build.base_wisdom
+            # Atualiza painel de atributos
+            self.stats_panel.build.level = self.build.level
+            self.stats_panel.build.base_vitality = self.build.base_vitality
+            self.stats_panel.build.base_strength = self.build.base_strength
+            self.stats_panel.build.base_intelligence = self.build.base_intelligence
+            self.stats_panel.build.base_chance = self.build.base_chance
+            self.stats_panel.build.base_agility = self.build.base_agility
+            self.stats_panel.build.base_wisdom = self.build.base_wisdom
 
-        self.stats_panel.build.parchment_vitality = self.build.parchment_vitality
-        self.stats_panel.build.parchment_strength = self.build.parchment_strength
-        self.stats_panel.build.parchment_intelligence = self.build.parchment_intelligence
-        self.stats_panel.build.parchment_chance = self.build.parchment_chance
-        self.stats_panel.build.parchment_agility = self.build.parchment_agility
-        self.stats_panel.build.parchment_wisdom = self.build.parchment_wisdom
-        self.stats_panel.sync_inputs_from_build()
+            self.stats_panel.build.parchment_vitality = self.build.parchment_vitality
+            self.stats_panel.build.parchment_strength = self.build.parchment_strength
+            self.stats_panel.build.parchment_intelligence = self.build.parchment_intelligence
+            self.stats_panel.build.parchment_chance = self.build.parchment_chance
+            self.stats_panel.build.parchment_agility = self.build.parchment_agility
+            self.stats_panel.build.parchment_wisdom = self.build.parchment_wisdom
+            self.stats_panel.sync_inputs_from_build()
 
-        self.lbl_char_title.configure(text=f"{self.current_class_name} (Nv. {self.build.level})")
-        self.recalculate()
-        messagebox.showinfo("Build Carregada", f"✅ Build '{choice}' carregada com sucesso!", parent=self)
+            self.lbl_char_title.configure(text=f"{self.current_class_name} (Nv. {self.build.level})")
+            self.combo_saved_builds.set(choice)
+            self.recalculate()
+            messagebox.showinfo("Build Carregada", f"✅ Build '{choice}' carregada com sucesso!", parent=self)
+        except Exception as e:
+            import logging
+            logging.exception(f"Erro ao carregar build '{choice}': {e}")
+            messagebox.showerror("Erro", f"Erro ao carregar a build '{choice}':\n{e}", parent=self)
 
     def _handle_copy_build_list(self):
         data = self.engine.get_build_shopping_list(self.build, servidor=self.current_server)
