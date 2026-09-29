@@ -1,0 +1,70 @@
+{
+    "active_server": "Kourial",
+    "servers": {
+        "Draconiros": {
+            "name": "Draconiros (Monoconta)",
+            "online_url": "",
+            "description": "Servidor Internacional Monoconta"
+        },
+        "Tal Kasha": {
+            "name": "Tal Kasha (Multiconta)",
+            "online_url": "",
+            "description": "Servidor Internacional Multiconta"
+        },
+        "Dakal": {
+            "name": "Dakal (Unity Monoconta)",
+            "online_url": "",
+            "description": "Novo Servidor Unity Monoconta"
+        },
+        "Mikhal": {
+            "name": "Mikhal (Unity Monoconta)",
+            "online_url": "",
+            "description": "Novo Servidor Unity Monoconta"
+        },
+        "Kourial": {
+            "name": "Kourial (Unity Monoconta)",
+            "online_url": "https://docs.google.com/spreadsheets/d/1uMuYoylMEpV5DEDQasyaN19YFXQGpgP59mOCkvIn9vM/edit?usp=sharing",
+            "description": "Novo Servidor Unity Monoconta"
+        },
+        "Rafal": {
+            "name": "Rafal (Unity Multiconta)",
+            "online_url": "",
+            "description": "Novo Servidor Unity Multiconta"
+        },
+        "Brial": {
+            "name": "Brial (Unity Multiconta)",
+            "online_url": "",
+            "description": "Novo Servidor Unity Multiconta"
+        },
+        "Salar": {
+            "name": "Salar (Unity Multiconta)",
+            "online_url": "",
+            "description": "Novo Servidor Unity Multiconta"
+        },
+        "Imagiro": {
+            "name": "Imagiro (Multiconta)",
+            "online_url": "",
+            "description": "Servidor Francófono Multiconta"
+        },
+        "Orukam": {
+            "name": "Orukam (Multiconta)",
+            "online_url": "",
+            "description": "Servidor Francófono Multiconta"
+        },
+        "Tylezia": {
+            "name": "Tylezia (Multiconta)",
+            "online_url": "",
+            "description": "Servidor Francófono Multiconta"
+        },
+        "Hell Mina": {
+            "name": "Hell Mina (Multiconta)",
+            "online_url": "",
+            "description": "Servidor Francófono Multiconta"
+        },
+        "Ombre": {
+            "name": "Ombre (Épico)",
+            "online_url": "",
+            "description": "Servidor Épico (Morte Definitiva em Monstros)"
+        }
+    }
+}

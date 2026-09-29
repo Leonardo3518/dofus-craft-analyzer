@@ -1,0 +1,48 @@
+# ==========================================
+# Dofus Craft Analyzer - Git Ignore Rules
+# ==========================================
+
+# 1. Executáveis e Empacotamento Binário
+*.exe
+dist/
+build/
+*.spec.bak
+
+# 2. Dados brutos pesados e caches de usuários
+base dados/
+saved_builds.json
+precos_cache_*.csv
+
+# 3. Arquivos Temporários de Banco de Dados SQLite (WAL) e Logs
+*.db-wal
+*.db-shm
+*.db-journal
+*.log
+
+# 4. Bytecode Python e Cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# 5. Ambientes Virtuais
+venv/
+.venv/
+env/
+ENV/
+
+# 6. Configurações de IDEs e Editores
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# 7. Arquivos de Teste e Cobertura
+.pytest_cache/
+.coverage
+htmlcov/
+
+# 8. Licenciamento local / Chaves transitórias
+*.dat
+license_cache.json
