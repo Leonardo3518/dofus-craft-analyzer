@@ -29,11 +29,10 @@ def build():
     if obf_dir.exists():
         shutil.rmtree(obf_dir, ignore_errors=True)
 
-    # 1. Criptografia via PyArmor
+    # 1. Criptografia via PyArmor do pacote de regras de negócio craft_analyzer
     print("\n[1/4] Criptografando código-fonte completo via PyArmor...")
     cmd_obf = [
         "pyarmor", "gen", "-r", "-O", str(obf_dir),
-        str(ROOT_DIR / "run_app.py"),
         str(ROOT_DIR / "craft_analyzer")
     ]
     res = subprocess.run(cmd_obf, cwd=ROOT_DIR)
@@ -53,9 +52,13 @@ datas = []
 binaries = []
 hiddenimports = []
 
-# CustomTkinter
-tmp_ret = collect_all('customtkinter')
-datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
+# Coletar todas as dependências críticas (sqlite3, customtkinter, PIL, etc.)
+for pkg in ['customtkinter', 'sqlite3', 'PIL', 'openpyxl', 'pandas', 'darkdetect']:
+    try:
+        tmp_ret = collect_all(pkg)
+        datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
+    except Exception:
+        pass
 
 # Assets & Configs
 datas += [
@@ -68,11 +71,17 @@ datas += [
 # PyArmor Runtime & Pacote Criptografado
 binaries += [(str(OBF_DIR / 'pyarmor_runtime_000000' / 'pyarmor_runtime.pyd'), 'pyarmor_runtime_000000')]
 datas += [(str(OBF_DIR / 'craft_analyzer'), 'craft_analyzer')]
-hiddenimports += ['pyarmor_runtime_000000', 'craft_analyzer']
+hiddenimports += [
+    'sqlite3', '_sqlite3',
+    'json', 'csv', 'urllib', 'urllib.request', 'urllib.parse', 'urllib.error',
+    'hashlib', 'hmac', 'base64', 'ctypes', 'logging', 'threading', 'secrets',
+    'string', 're', 'math', 'shutil', 'subprocess',
+    'pyarmor_runtime_000000', 'craft_analyzer'
+]
 
 a = Analysis(
-    [str(OBF_DIR / 'run_app.py')],
-    pathex=[str(OBF_DIR)],
+    [str(ROOT_DIR / 'run_app.py')],
+    pathex=[str(OBF_DIR), str(ROOT_DIR)],
     binaries=binaries,
     datas=datas,
     hiddenimports=hiddenimports,

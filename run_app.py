@@ -19,6 +19,33 @@ if sys.platform == "win32":
     except Exception:
         pass
 
+# Importações explícitas de bibliotecas padrão e terceiros para o PyInstaller
+import sqlite3
+import json
+import csv
+import urllib.request
+import urllib.parse
+import urllib.error
+import hashlib
+import hmac
+import base64
+import logging
+import threading
+import secrets
+import string
+import re
+import math
+import shutil
+import subprocess
+import openpyxl
+import pandas
+import PIL
+import PIL.Image
+import PIL.ImageDraw
+import PIL.ImageFont
+import customtkinter
+import darkdetect
+
 from craft_analyzer.main import main
 
 if __name__ == "__main__":

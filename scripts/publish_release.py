@@ -115,6 +115,18 @@ def main():
 
     upload_url = rel.get("upload_url")
     release_html_url = rel.get("html_url")
+
+    # Remove assets anteriores se já existirem para permitir atualização atômica
+    for a in rel.get("assets", []):
+        a_id = a.get("id")
+        a_name = a.get("name")
+        if a_name in ["DofusCraftAnalyzer_v1.0.0.zip", "DofusCraftAnalyzer.exe"]:
+            print(f"🗑️ Removendo asset antigo '{a_name}' (ID: {a_id})...")
+            try:
+                make_request(f"https://api.github.com/repos/{REPO}/releases/assets/{a_id}", method="DELETE")
+                print(f"  ✅ Removido com sucesso.")
+            except Exception as e:
+                print(f"  ⚠️ Aviso ao remover {a_name}: {e}")
     
     # 2. Upload do ZIP completo
     zip_path = ROOT_DIR / "DofusCraftAnalyzer_v1.0.0.zip"
