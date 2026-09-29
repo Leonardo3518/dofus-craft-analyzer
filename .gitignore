@@ -4,6 +4,7 @@
 
 # 1. Executáveis e Empacotamento Binário
 *.exe
+*.zip
 dist/
 build/
 *.spec.bak
