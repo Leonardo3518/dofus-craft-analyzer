@@ -38,6 +38,12 @@ DEFAULT_IMAGES_DIRS = [
 
 # Banco de dados SQLite padrão
 DB_PATH = ROOT_DIR / "crafting_database.db"
+if not DB_PATH.exists() and (BUNDLE_DIR / "crafting_database.db").exists():
+    try:
+        import shutil
+        shutil.copy2(BUNDLE_DIR / "crafting_database.db", DB_PATH)
+    except Exception:
+        DB_PATH = BUNDLE_DIR / "crafting_database.db"
 
 # Arquivo HDV padrão inicial (backup offline)
 DEFAULT_HDV_CSV = DOFUS_RAW_DIR / "hdv_recursos_geral.csv"

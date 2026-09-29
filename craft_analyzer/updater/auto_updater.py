@@ -20,8 +20,8 @@ from craft_analyzer.config import ROOT_DIR
 
 # Versão atual do aplicativo
 APP_VERSION = "1.0.0"
-# Repositório oficial do GitHub (pode ser ajustado quando o repositório for criado)
-DEFAULT_GITHUB_REPO = "Leonardo3518/dofus-craft-analyzer"
+# Repositório público oficial exclusivo para publicação de Releases e Auto-Update
+DEFAULT_GITHUB_REPO = "Leonardo3518/dofus-craft-analyzer-releases"
 
 
 def parse_version(v_str: str) -> tuple:
