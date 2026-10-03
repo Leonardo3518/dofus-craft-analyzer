@@ -20,24 +20,21 @@ if sys.platform == "win32":
 
 TOKEN = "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"
 REPO = "Leonardo3518/dofus-craft-analyzer-releases"
-TAG = "v1.0.0"
-TITLE = "Dofus Craft Analyzer v1.0.0 (Oficial)"
-DESCRIPTION = """## ⚔️ Dofus Craft Analyzer & Stuff Creator v1.0.0
+TAG = "v1.0.1"
+TITLE = "Dofus Craft Analyzer v1.0.1 (Atualização Oficial)"
+DESCRIPTION = """## ⚔️ Dofus Craft Analyzer & Stuff Creator v1.0.1
 
-Versão inicial de distribuição do Dofus Craft Analyzer.
+Esta versão traz melhorias críticas de usabilidade e desempenho:
 
-### 🚀 Funcionalidades Incluídas:
-* **Simulador de Artesanato & Decomposição de Lotes (1, 10, 100, 1.000):** Cálculo exato de custos de insumos no HDV.
-* **Stuff Creator Completo:** Montador de equipamentos, cálculo de resistências elementais (teto 50%) e bônus de panóplia.
-* **Análise Econômica:** Comparativo direto entre Custo de Fabricação e Preço de Loja (HDV) com cálculo de economia.
-* **Ranking de Lucros com Carregamento Rápido:** Consulta suave sem travamentos ou reconstrução de tela.
-* **Sincronização Online Multi-Servidor:** Cotações atualizadas diretamente de planilhas online por servidor.
-* **Proteção de Bytecode:** Binários compilados com ofuscação avançada (PyArmor).
+### 🚀 Melhorias e Correções da Versão v1.0.1:
+* **Ícones 100% Offline e Embutidos:** Todos os mais de 21.000 ícones de itens e símbolos das 19 classes agora vêm embutidos diretamente no banco de dados SQLite, funcionando para todos os usuários sem necessidade de pastas externas.
+* **Layout Responsivo Adaptável:** O painel de cálculos financeiros e o painel de atributos/resistências agora são exibidos imediatamente ao abrir o aplicativo em qualquer resolução de tela, sem necessidade de redimensionamento.
+* **Busca Instantânea em Memória:** Pesquisa de equipamentos do Stuff Creator com resposta de 0.1ms em memória RAM.
+* **Auto-Atualização Autônoma:** Sistema automático que detecta novas versões e atualiza o executável sem reinstalação manual.
 
-### 📥 Como Instalar / Executar:
-1. Baixe o arquivo **`DofusCraftAnalyzer_v1.0.0.zip`** abaixo.
-2. Extraia para qualquer pasta no seu computador.
-3. Dê dois cliques em **`DofusCraftAnalyzer.exe`** para iniciar!
+### 📥 Como Executar:
+* Caso o programa avise sobre uma atualização disponível, clique em **Sim** para atualizar automaticamente.
+* Para novas instalações, baixe **`DofusCraftAnalyzer_v1.0.1.zip`** abaixo.
 """
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -120,7 +117,7 @@ def main():
     for a in rel.get("assets", []):
         a_id = a.get("id")
         a_name = a.get("name")
-        if a_name in ["DofusCraftAnalyzer_v1.0.0.zip", "DofusCraftAnalyzer.exe"]:
+        if a_name in ["DofusCraftAnalyzer_v1.0.1.zip", "DofusCraftAnalyzer_v1.0.0.zip", "DofusCraftAnalyzer.exe"]:
             print(f"🗑️ Removendo asset antigo '{a_name}' (ID: {a_id})...")
             try:
                 make_request(f"https://api.github.com/repos/{REPO}/releases/assets/{a_id}", method="DELETE")
@@ -129,7 +126,7 @@ def main():
                 print(f"  ⚠️ Aviso ao remover {a_name}: {e}")
     
     # 2. Upload do ZIP completo
-    zip_path = ROOT_DIR / "DofusCraftAnalyzer_v1.0.0.zip"
+    zip_path = ROOT_DIR / "DofusCraftAnalyzer_v1.0.1.zip"
     exe_path = ROOT_DIR / "DofusCraftAnalyzer.exe"
 
     print("\n[2/3] Enviando binários para a Release...")

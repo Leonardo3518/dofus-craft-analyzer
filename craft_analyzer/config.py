@@ -38,12 +38,25 @@ DEFAULT_IMAGES_DIRS = [
 
 # Banco de dados SQLite padrão
 DB_PATH = ROOT_DIR / "crafting_database.db"
-if not DB_PATH.exists() and (BUNDLE_DIR / "crafting_database.db").exists():
-    try:
-        import shutil
-        shutil.copy2(BUNDLE_DIR / "crafting_database.db", DB_PATH)
-    except Exception:
-        DB_PATH = BUNDLE_DIR / "crafting_database.db"
+bundled_db = BUNDLE_DIR / "crafting_database.db"
+
+if bundled_db.exists() and BUNDLE_DIR != ROOT_DIR:
+    if not DB_PATH.exists():
+        try:
+            import shutil
+            shutil.copy2(bundled_db, DB_PATH)
+        except Exception:
+            DB_PATH = bundled_db
+    else:
+        try:
+            import sqlite3
+            with sqlite3.connect(DB_PATH) as _conn:
+                _has_icons = _conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='item_icons'").fetchone()
+            if not _has_icons:
+                import shutil
+                shutil.copy2(bundled_db, DB_PATH)
+        except Exception:
+            pass
 
 # Arquivo HDV padrão inicial (backup offline)
 DEFAULT_HDV_CSV = DOFUS_RAW_DIR / "hdv_recursos_geral.csv"

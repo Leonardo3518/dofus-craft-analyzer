@@ -19,7 +19,7 @@ from typing import Optional, Callable
 from craft_analyzer.config import ROOT_DIR
 
 # Versão atual do aplicativo
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.0.1"
 # Repositório público oficial exclusivo para publicação de Releases e Auto-Update
 DEFAULT_GITHUB_REPO = "Leonardo3518/dofus-craft-analyzer-releases"
 
