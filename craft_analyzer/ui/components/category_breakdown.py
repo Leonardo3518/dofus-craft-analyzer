@@ -46,27 +46,51 @@ class CategoryBreakdown(ctk.CTkFrame):
             card = ctk.CTkFrame(self.container, fg_color=("#F3F4F6", "#21222C"), corner_radius=6)
             card.pack(fill="x", pady=2, padx=2)
 
-            # Linha superior: Nome da categoria e subtotal
-            top_line = ctk.CTkFrame(card, fg_color="transparent")
-            top_line.pack(fill="x", padx=8, pady=(4, 2))
+            # Linha 1: Nome da categoria na esquerda e Custo Total completo na direita
+            line1 = ctk.CTkFrame(card, fg_color="transparent")
+            line1.pack(fill="x", padx=8, pady=(4, 1))
 
             lbl_name = ctk.CTkLabel(
-                top_line,
-                text=f"{cat_name} ({sub.qtd_itens} itens)",
-                font=ctk.CTkFont(size=11, weight="bold")
+                line1,
+                text=f"📦 {cat_name}",
+                font=ctk.CTkFont(size=11, weight="bold"),
+                anchor="w"
             )
             lbl_name.pack(side="left")
 
             lbl_val = ctk.CTkLabel(
-                top_line,
-                text=f"{sub.subtotal:,.0f} K ({sub.percentual:.1f}%)",
+                line1,
+                text=f"{sub.subtotal:,.0f} K",
                 font=ctk.CTkFont(size=11, weight="bold"),
-                text_color=("#4F46E5", "#BD93F9")
+                text_color=("#4F46E5", "#A78BFA"),
+                anchor="e"
             )
             lbl_val.pack(side="right")
 
+            # Linha 2: Quantidade de itens e percentual da categoria
+            line2 = ctk.CTkFrame(card, fg_color="transparent")
+            line2.pack(fill="x", padx=8, pady=(0, 2))
+
+            lbl_count = ctk.CTkLabel(
+                line2,
+                text=f"{sub.qtd_itens} item(ns)",
+                font=ctk.CTkFont(size=10),
+                text_color="#9CA3AF",
+                anchor="w"
+            )
+            lbl_count.pack(side="left")
+
+            lbl_pct = ctk.CTkLabel(
+                line2,
+                text=f"{sub.percentual:.1f}% do total",
+                font=ctk.CTkFont(size=10, weight="bold"),
+                text_color="#38BDF8",
+                anchor="e"
+            )
+            lbl_pct.pack(side="right")
+
             # Barra de progresso visual correspondente ao percentual do custo
             progress_val = max(0.0, min(1.0, sub.percentual / 100.0))
-            prog_bar = ctk.CTkProgressBar(card, height=6)
+            prog_bar = ctk.CTkProgressBar(card, height=5)
             prog_bar.set(progress_val)
-            prog_bar.pack(fill="x", padx=8, pady=(0, 6))
+            prog_bar.pack(fill="x", padx=8, pady=(0, 5))

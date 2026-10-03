@@ -153,21 +153,21 @@ class CraftAnalyzerApp(ctk.CTk):
             top_bar,
             values=["📦 Recursos & Crafting", "🏆 Melhores Lucros", "🛠️ Stuff Creator"],
             command=self.handle_tab_change,
-            height=32,
-            font=ctk.CTkFont(size=12, weight="bold")
+            height=30,
+            font=ctk.CTkFont(size=11, weight="bold")
         )
         self.seg_tabs.set("📦 Recursos & Crafting")
-        self.seg_tabs.pack(side="left", padx=(15, 20))
+        self.seg_tabs.pack(side="left", padx=(10, 15))
 
         # Seletor de Servidor
-        lbl_srv = ctk.CTkLabel(top_bar, text="🌐 Servidor:", font=ctk.CTkFont(size=13, weight="bold"))
-        lbl_srv.pack(side="left", padx=(5, 5))
+        lbl_srv = ctk.CTkLabel(top_bar, text="🌐 Servidor:", font=ctk.CTkFont(size=12, weight="bold"))
+        lbl_srv.pack(side="left", padx=(0, 4))
 
         self.combo_server = ctk.CTkOptionMenu(
             top_bar,
             values=self.sync_service.get_servers_list(),
-            height=30,
-            width=130,
+            height=28,
+            width=120,
             command=self.handle_server_change
         )
         self.combo_server.set(self.current_server)
@@ -176,17 +176,17 @@ class CraftAnalyzerApp(ctk.CTk):
         # Botão de Sincronizar Online
         self.btn_sync_online = ctk.CTkButton(
             top_bar,
-            text="☁️ Sincronizar Preços Online",
-            height=30,
+            text="☁️ Sincronizar Preços",
+            height=28,
             fg_color="#059669",
             hover_color="#047857",
             command=self.handle_sync_online
         )
         self.btn_sync_online.pack(side="left", padx=4)
 
-        # Contadores da base
-        self.lbl_stats = ctk.CTkLabel(top_bar, text="", text_color="gray", font=ctk.CTkFont(size=12))
-        self.lbl_stats.pack(side="right", padx=15)
+        # Contadores da base (Compacto e elegante para nunca cortar na barra)
+        self.lbl_stats = ctk.CTkLabel(top_bar, text="", text_color="gray", font=ctk.CTkFont(size=11))
+        self.lbl_stats.pack(side="right", padx=12)
         self._update_stats_label()
 
         # Rodapé Fixo com Chave de Licença, Status e HWID
@@ -207,8 +207,8 @@ class CraftAnalyzerApp(ctk.CTk):
         self.main_craft_content = ctk.CTkFrame(self.tab_container, fg_color="transparent")
         self.main_craft_content.grid(row=0, column=0, sticky="nsew")
 
-        # Coluna Esquerda: Pesquisa e Agrupamento por Categoria (320px)
-        left_col = ctk.CTkFrame(self.main_craft_content, width=320, fg_color="transparent")
+        # Coluna Esquerda: Pesquisa e Agrupamento por Categoria (330px)
+        left_col = ctk.CTkFrame(self.main_craft_content, width=330, fg_color="transparent")
         left_col.pack(side="left", fill="y", padx=(0, 8))
         left_col.pack_propagate(False)
 
@@ -219,7 +219,8 @@ class CraftAnalyzerApp(ctk.CTk):
         )
         self.search_view.pack(fill="both", expand=True, pady=(0, 8))
 
-        self.category_breakdown = CategoryBreakdown(left_col, height=220)
+        # Altura ajustada para 170px para dar 50px a mais de espaço vertical para os itens de pesquisa
+        self.category_breakdown = CategoryBreakdown(left_col, height=170)
         self.category_breakdown.pack(fill="x", side="bottom")
 
         # Coluna Direita: Painel de Resumo Financeiro (300px) - PACK ANTES DO CENTRO!
@@ -287,7 +288,7 @@ class CraftAnalyzerApp(ctk.CTk):
 
     def _update_stats_label(self):
         stats = self.repository.count_summary(servidor=self.current_server)
-        stats_text = f"📦 {stats['items']:,} itens | 🔨 {stats['receitas']:,} receitas | 🏷️ {stats['hdv_precos']:,} cotações ({self.current_server})"
+        stats_text = f"🔨 {stats['receitas']:,} receitas • 🏷️ {stats['hdv_precos']:,} cotações"
         self.lbl_stats.configure(text=stats_text)
 
     def handle_server_change(self, new_server: str):

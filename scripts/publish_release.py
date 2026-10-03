@@ -24,17 +24,20 @@ TAG = "v1.0.1"
 TITLE = "Dofus Craft Analyzer v1.0.1 (Atualização Oficial)"
 DESCRIPTION = """## ⚔️ Dofus Craft Analyzer & Stuff Creator v1.0.1
 
-Esta versão traz melhorias críticas de usabilidade e desempenho:
+Esta versão traz melhorias críticas de usabilidade, layout e desempenho:
 
-### 🚀 Melhorias e Correções da Versão v1.0.1:
-* **Ícones 100% Offline e Embutidos:** Todos os mais de 21.000 ícones de itens e símbolos das 19 classes agora vêm embutidos diretamente no banco de dados SQLite, funcionando para todos os usuários sem necessidade de pastas externas.
+### 🚀 Novidades e Correções da Versão v1.0.1:
+* **Distribuição de Categorias Reestruturada:** Novo visual em duas linhas para cada categoria analítica, eliminando sobreposição de textos e garantindo exibição nítida e completa dos valores em Kamas e percentuais.
+* **Tabela de Ingredientes Otimizada:** Ajuste proporcional nas colunas para que todas as informações (incluindo preço unitário médio, custo total e status de estoque) caibam perfeitamente na tela em qualquer resolução sem corte horizontal.
+* **Mais Espaço e Menos Aperto:** A barra superior e o seletor de itens foram otimizados para oferecer mais altura útil de navegação e busca de receitas.
+* **Ícones 100% Offline e Embutidos:** Mais de 21.000 ícones de itens e símbolos das 19 classes agora vêm embutidos diretamente no banco de dados SQLite, funcionando para todos os usuários sem requisições de rede.
 * **Layout Responsivo Adaptável:** O painel de cálculos financeiros e o painel de atributos/resistências agora são exibidos imediatamente ao abrir o aplicativo em qualquer resolução de tela, sem necessidade de redimensionamento.
-* **Busca Instantânea em Memória:** Pesquisa de equipamentos do Stuff Creator com resposta de 0.1ms em memória RAM.
-* **Auto-Atualização Autônoma:** Sistema automático que detecta novas versões e atualiza o executável sem reinstalação manual.
+* **Busca Instantânea em Memória:** Pesquisa de equipamentos do Stuff Creator com resposta ultra-rápida (0.1ms).
+* **Auto-Atualização Autônoma:** Ao abrir o programa, ele verifica atualizações e atualiza o executável automaticamente.
 
-### 📥 Como Executar:
-* Caso o programa avise sobre uma atualização disponível, clique em **Sim** para atualizar automaticamente.
-* Para novas instalações, baixe **`DofusCraftAnalyzer_v1.0.1.zip`** abaixo.
+### 📥 Como Atualizar / Executar:
+* **Atualização Automática:** Se você já possui o programa aberto, basta aceitar o prompt de atualização ao iniciar.
+* **Download Manual:** Para novas instalações ou atualização manual, baixe **`DofusCraftAnalyzer_v1.0.1.zip`** abaixo.
 """
 
 ROOT_DIR = Path(__file__).resolve().parent.parent

@@ -39,14 +39,14 @@ class RecipeView(ctk.CTkFrame):
         self.head_frame.pack(fill="x", padx=10, pady=(0, 4))
 
         headers = [
-            ("Ícone", 40, "center"),
-            ("Ingrediente", 220, "w"),
-            ("Categoria", 120, "center"),
-            ("Qtd", 55, "center"),
-            ("Decomposição (Lotes 1000/100/10/1)", 260, "w"),
-            ("Unit. Médio", 95, "center"),
-            ("Custo Total", 110, "center"),
-            ("Status", 110, "center")
+            ("Ícone", 32, "center"),
+            ("Ingrediente", 155, "w"),
+            ("Categoria", 95, "center"),
+            ("Qtd", 42, "center"),
+            ("Decomposição (Lotes)", 160, "w"),
+            ("Unit. (K)", 75, "center"),
+            ("Total (K)", 88, "center"),
+            ("Status", 80, "center")
         ]
 
         for title, width, anchor in headers:
@@ -57,7 +57,7 @@ class RecipeView(ctk.CTkFrame):
                 width=width,
                 anchor=anchor
             )
-            lbl.pack(side="left", padx=3)
+            lbl.pack(side="left", padx=2)
 
         # Container scrollável exclusivo para as linhas de ingredientes
         self.scroll_table = ctk.CTkScrollableFrame(self)
@@ -97,69 +97,69 @@ class RecipeView(ctk.CTkFrame):
         row_frame.pack_propagate(False)
 
         # 1. Ícone
-        icon = self.image_manager.get_image(ing.ingrediente_id, size=(26, 26), item_name=ing.nome)
-        lbl_icon = ctk.CTkLabel(row_frame, text="", image=icon, width=40)
-        lbl_icon.pack(side="left", padx=3)
+        icon = self.image_manager.get_image(ing.ingrediente_id, size=(24, 24), item_name=ing.nome)
+        lbl_icon = ctk.CTkLabel(row_frame, text="", image=icon, width=32)
+        lbl_icon.pack(side="left", padx=2)
 
         # 2. Nome do Ingrediente
         lbl_nome = ctk.CTkLabel(
             row_frame,
             text=ing.nome,
-            width=220,
+            width=155,
             anchor="w",
-            font=ctk.CTkFont(size=12, weight="bold")
+            font=ctk.CTkFont(size=11, weight="bold")
         )
-        lbl_nome.pack(side="left", padx=3)
+        lbl_nome.pack(side="left", padx=2)
 
         # 3. Categoria
         lbl_cat = ctk.CTkLabel(
             row_frame,
-            text=ing.categoria_analitica[:18],
-            width=120,
+            text=ing.categoria_analitica[:15],
+            width=95,
             text_color="#6B7280",
-            font=ctk.CTkFont(size=11)
+            font=ctk.CTkFont(size=10)
         )
-        lbl_cat.pack(side="left", padx=3)
+        lbl_cat.pack(side="left", padx=2)
 
         # 4. Quantidade
         lbl_qtd = ctk.CTkLabel(
             row_frame,
             text=f"x{ing.quantidade:,}",
-            width=55,
-            font=ctk.CTkFont(size=12, weight="bold")
+            width=42,
+            font=ctk.CTkFont(size=11, weight="bold")
         )
-        lbl_qtd.pack(side="left", padx=3)
+        lbl_qtd.pack(side="left", padx=2)
 
         # 5. Decomposição de Lotes
         decomp_str = ing.decomposicao_lotes or "-"
         lbl_decomp = ctk.CTkLabel(
             row_frame,
             text=decomp_str,
-            width=260,
+            width=160,
             anchor="w",
-            font=ctk.CTkFont(size=11)
+            font=ctk.CTkFont(size=10)
         )
-        lbl_decomp.pack(side="left", padx=3)
+        lbl_decomp.pack(side="left", padx=2)
 
         # 6. Preço Unitário Médio
         lbl_unit = ctk.CTkLabel(
             row_frame,
-            text=f"{ing.preco_unitario:,.1f}",
-            width=95,
+            text=f"{ing.preco_unitario:,.0f}",
+            width=75,
             font=ctk.CTkFont(size=11)
         )
-        lbl_unit.pack(side="left", padx=3)
+        lbl_unit.pack(side="left", padx=2)
 
         # 7. Custo Total
         total_str = f"{ing.custo_total:,.0f} K"
         lbl_total = ctk.CTkLabel(
             row_frame,
             text=total_str,
-            width=110,
-            font=ctk.CTkFont(size=12, weight="bold"),
+            width=88,
+            font=ctk.CTkFont(size=11, weight="bold"),
             text_color="#10B981" if ing.custo_total > 0 else "gray"
         )
-        lbl_total.pack(side="left", padx=3)
+        lbl_total.pack(side="left", padx=2)
 
         # 8. Status de Estoque
         status_colors = {
@@ -172,11 +172,11 @@ class RecipeView(ctk.CTkFrame):
         lbl_status = ctk.CTkLabel(
             row_frame,
             text=ing.status,
-            width=110,
-            font=ctk.CTkFont(size=10, weight="bold"),
+            width=80,
+            font=ctk.CTkFont(size=9, weight="bold"),
             text_color=color
         )
-        lbl_status.pack(side="left", padx=3)
+        lbl_status.pack(side="left", padx=2)
 
         # Tooltip com informações e lore do recurso ao passar o mouse
         tooltip = ItemTooltip.get_instance()
