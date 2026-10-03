@@ -47,3 +47,4 @@ htmlcov/
 # 8. Licenciamento local / Chaves transitórias
 *.dat
 license_cache.json
+.github_token

@@ -140,9 +140,9 @@ exe = EXE(
         print(f"✅ Executável atualizado com sucesso: {root_exe}")
 
     # 5. Criar ZIP oficial atualizado para distribuição aos clientes
-    print("\n[4/5] Empacotando DofusCraftAnalyzer_v1.0.1.zip para distribuição...")
+    print("\n[4/5] Empacotando DofusCraftAnalyzer_v1.0.2.zip para distribuição...")
     import zipfile
-    zip_path = ROOT_DIR / "DofusCraftAnalyzer_v1.0.1.zip"
+    zip_path = ROOT_DIR / "DofusCraftAnalyzer_v1.0.2.zip"
     files_to_zip = [
         "DofusCraftAnalyzer.exe",
         "crafting_database.db",

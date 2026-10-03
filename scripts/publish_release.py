@@ -18,15 +18,27 @@ if sys.platform == "win32":
     except Exception:
         pass
 
-TOKEN = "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"
-REPO = "Leonardo3518/dofus-craft-analyzer-releases"
-TAG = "v1.0.1"
-TITLE = "Dofus Craft Analyzer v1.0.1 (Atualização Oficial)"
-DESCRIPTION = """## ⚔️ Dofus Craft Analyzer & Stuff Creator v1.0.1
+ROOT_DIR = Path(__file__).resolve().parent.parent
+
+def get_token():
+    if len(sys.argv) > 1 and sys.argv[1].startswith("ghp_"):
+        return sys.argv[1]
+    token = os.environ.get("GITHUB_TOKEN", "").strip()
+    if token:
+        return token
+    token_file = ROOT_DIR / ".github_token"
+    if token_file.exists():
+        return token_file.read_text("utf-8").strip()
+    return ""
+
+TOKEN = get_token()
+TAG = "v1.0.2"
+TITLE = "Dofus Craft Analyzer v1.0.2 (Atualização Oficial)"
+DESCRIPTION = """## ⚔️ Dofus Craft Analyzer & Stuff Creator v1.0.2
 
 Esta versão traz melhorias críticas de usabilidade, layout e desempenho:
 
-### 🚀 Novidades e Correções da Versão v1.0.1:
+### 🚀 Novidades e Correções da Versão v1.0.2:
 * **Distribuição de Categorias Reestruturada:** Novo visual em duas linhas para cada categoria analítica, eliminando sobreposição de textos e garantindo exibição nítida e completa dos valores em Kamas e percentuais.
 * **Tabela de Ingredientes Otimizada:** Ajuste proporcional nas colunas para que todas as informações (incluindo preço unitário médio, custo total e status de estoque) caibam perfeitamente na tela em qualquer resolução sem corte horizontal.
 * **Mais Espaço e Menos Aperto:** A barra superior e o seletor de itens foram otimizados para oferecer mais altura útil de navegação e busca de receitas.
@@ -37,7 +49,7 @@ Esta versão traz melhorias críticas de usabilidade, layout e desempenho:
 
 ### 📥 Como Atualizar / Executar:
 * **Atualização Automática:** Se você já possui o programa aberto, basta aceitar o prompt de atualização ao iniciar.
-* **Download Manual:** Para novas instalações ou atualização manual, baixe **`DofusCraftAnalyzer_v1.0.1.zip`** abaixo.
+* **Download Manual:** Para novas instalações ou atualização manual, baixe **`DofusCraftAnalyzer_v1.0.2.zip`** abaixo.
 """
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -85,14 +97,12 @@ def upload_asset(upload_url_template, file_path: Path, content_type="application
     return resp.get("browser_download_url")
 
 
-def main():
+def publish_to_repo(repo_name: str):
     print("=" * 60)
-    print(f"🚀 PUBLICANDO RELEASE NO GITHUB: {REPO}")
+    print(f"🚀 PUBLICANDO RELEASE NO GITHUB: {repo_name}")
     print("=" * 60)
 
-    # 1. Cria ou obtém a release
-    release_api_url = f"https://api.github.com/repos/{REPO}/releases"
-    
+    release_api_url = f"https://api.github.com/repos/{repo_name}/releases"
     release_payload = {
         "tag_name": TAG,
         "target_commitish": "main",
@@ -103,7 +113,7 @@ def main():
     }
 
     try:
-        print(f"\n[1/3] Criando release {TAG}...")
+        print(f"\n[1/3] Criando release {TAG} em {repo_name}...")
         rel = make_request(release_api_url, method="POST", data=release_payload)
         print(f"✅ Release criada com sucesso! ID: {rel.get('id')}")
     except urllib.error.HTTPError as e:
@@ -120,16 +130,15 @@ def main():
     for a in rel.get("assets", []):
         a_id = a.get("id")
         a_name = a.get("name")
-        if a_name in ["DofusCraftAnalyzer_v1.0.1.zip", "DofusCraftAnalyzer_v1.0.0.zip", "DofusCraftAnalyzer.exe"]:
+        if a_name in ["DofusCraftAnalyzer_v1.0.2.zip", "DofusCraftAnalyzer.exe"]:
             print(f"🗑️ Removendo asset antigo '{a_name}' (ID: {a_id})...")
             try:
-                make_request(f"https://api.github.com/repos/{REPO}/releases/assets/{a_id}", method="DELETE")
+                make_request(f"https://api.github.com/repos/{repo_name}/releases/assets/{a_id}", method="DELETE")
                 print(f"  ✅ Removido com sucesso.")
             except Exception as e:
                 print(f"  ⚠️ Aviso ao remover {a_name}: {e}")
     
-    # 2. Upload do ZIP completo
-    zip_path = ROOT_DIR / "DofusCraftAnalyzer_v1.0.1.zip"
+    zip_path = ROOT_DIR / "DofusCraftAnalyzer_v1.0.2.zip"
     exe_path = ROOT_DIR / "DofusCraftAnalyzer.exe"
 
     print("\n[2/3] Enviando binários para a Release...")
@@ -137,16 +146,33 @@ def main():
     if zip_path.exists():
         urls.append(upload_asset(upload_url, zip_path, "application/zip"))
 
-    # 3. Upload do EXE avulso
     if exe_path.exists():
         urls.append(upload_asset(upload_url, exe_path, "application/vnd.microsoft.portable-executable"))
 
     print("\n" + "=" * 60)
-    print("🎉 RELEASE PUBLICADA COM SUCESSO!")
+    print(f"🎉 RELEASE {TAG} PUBLICADA COM SUCESSO EM {repo_name}!")
     print(f"🔗 Página da Release: {release_html_url}")
     for u in urls:
         print(f"📥 Link Direto de Download: {u}")
     print("=" * 60)
+
+
+def main():
+    if not TOKEN:
+        print("❌ Nenhum GitHub Token encontrado.")
+        print("Execute: python scripts/publish_release.py <SEU_TOKEN_GHP>")
+        print("Ou salve seu token no arquivo .github_token")
+        sys.exit(1)
+
+    target_repos = [
+        "Leonardo3518/dofus-craft-analyzer-releases",
+        "Leonardo3518/dofus-craft-analyzer"
+    ]
+    for r in target_repos:
+        try:
+            publish_to_repo(r)
+        except Exception as e:
+            print(f"❌ Erro ao publicar em {r}: {e}")
 
 
 if __name__ == "__main__":
