@@ -55,17 +55,22 @@ class StuffView(ctk.CTkFrame):
         self.recalculate()
 
     def _build_ui(self):
-        # 1. Coluna Esquerda: Estatísticas e Atributos Base/Scroll (330px)
+        # 1. Coluna Esquerda: Estatísticas e Atributos Base/Scroll (320px)
         self.stats_panel = StatsPanel(
             self,
             on_build_change=self.recalculate,
-            width=330
+            width=320
         )
         self.stats_panel.pack(side="left", fill="y", padx=(0, 8))
         self.stats_panel.pack_propagate(False)
 
-        # 2. Coluna Central: Boneco do Personagem e Slots (440px)
-        center_col = ctk.CTkFrame(self, fg_color="transparent", width=440)
+        # 2. Coluna Direita: Resistências, Danos e Bônus de Conjunto Ativo (310px) - PACK ANTES DO CENTRO!
+        self.resistances_panel = ResistancesPanel(self, width=310)
+        self.resistances_panel.pack(side="right", fill="y")
+        self.resistances_panel.pack_propagate(False)
+
+        # 3. Coluna Central: Boneco do Personagem e Slots (Expansível) - PACK DEPOIS!
+        center_col = ctk.CTkFrame(self, fg_color="transparent")
         center_col.pack(side="left", fill="both", expand=True, padx=(0, 8))
 
         # Barra Superior do Centro: Nível e Ações
@@ -247,11 +252,6 @@ class StuffView(ctk.CTkFrame):
         self.item_detail_card.pack(fill="both", expand=True)
         self._build_item_detail_ui()
 
-        # 3. Coluna Direita: Resistências, Danos e Bônus de Conjunto Ativo (320px)
-        self.resistances_panel = ResistancesPanel(self, width=320)
-        self.resistances_panel.pack(side="right", fill="y")
-        self.resistances_panel.pack_propagate(False)
-
     def _build_item_detail_ui(self):
         self.detail_top = ctk.CTkFrame(self.item_detail_card, fg_color="transparent")
         self.detail_top.pack(fill="x", padx=10, pady=(6, 2))
@@ -311,6 +311,18 @@ class StuffView(ctk.CTkFrame):
                 return
             except Exception:
                 pass
+
+        # Fallback para banco SQLite compilado (offline para clientes)
+        db_class_img = self.image_manager.get_class_image(self.current_class_id)
+        if db_class_img:
+            try:
+                db_class_img.thumbnail((120, 120), Image.Resampling.LANCZOS)
+                self._class_img_ref = ctk.CTkImage(light_image=db_class_img, dark_image=db_class_img, size=db_class_img.size)
+                self.lbl_avatar_img.configure(image=self._class_img_ref, text="")
+                return
+            except Exception:
+                pass
+
         self.lbl_avatar_img.configure(image="", text="👤", font=ctk.CTkFont(size=48))
 
     def _on_slot_click(self, slot_id: SlotId):

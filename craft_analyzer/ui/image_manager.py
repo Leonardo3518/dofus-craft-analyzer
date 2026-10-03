@@ -111,10 +111,50 @@ class ImageManager:
             except Exception:
                 pass
 
+        # 2. Busca no banco de dados SQLite compilado (offline para clientes)
+        db_img = self._get_image_from_db(item_id)
+        if db_img:
+            try:
+                ctk_img = ctk.CTkImage(light_image=db_img, dark_image=db_img, size=size)
+                self._cache[cache_key] = ctk_img
+                return ctk_img
+            except Exception:
+                pass
+
         # Cria placeholder elegante caso a imagem não exista
         placeholder = self._create_placeholder(size, item_name or str(item_id))
         self._cache[cache_key] = placeholder
         return placeholder
+
+    def _get_image_from_db(self, item_id: int) -> Optional[Image.Image]:
+        """Carrega o ícone oficial embutido do banco de dados SQLite."""
+        try:
+            from craft_analyzer.config import DB_PATH
+            import sqlite3
+            import io
+            with sqlite3.connect(DB_PATH) as conn:
+                row = conn.execute("SELECT image_bytes FROM item_icons WHERE item_id = ?", (item_id,)).fetchone()
+                if row and row[0]:
+                    return Image.open(io.BytesIO(row[0])).convert("RGBA")
+        except Exception:
+            pass
+        return None
+
+    def get_class_image(self, class_id: int) -> Optional[Image.Image]:
+        """Carrega o símbolo ou logotipo oficial da classe do banco de dados SQLite."""
+        try:
+            from craft_analyzer.config import DB_PATH
+            import sqlite3
+            import io
+            with sqlite3.connect(DB_PATH) as conn:
+                row = conn.execute("SELECT symbol_bytes, logo_bytes FROM class_icons WHERE class_id = ?", (class_id,)).fetchone()
+                if row:
+                    blob = row[0] or row[1]
+                    if blob:
+                        return Image.open(io.BytesIO(blob)).convert("RGBA")
+        except Exception:
+            pass
+        return None
 
     def _create_placeholder(self, size: Tuple[int, int], label_text: str) -> ctk.CTkImage:
         """Desenha um ícone procedural minimalista e moderno em memória."""

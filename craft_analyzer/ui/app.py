@@ -37,8 +37,8 @@ class CraftAnalyzerApp(ctk.CTk):
 
         # Configurações da Janela Principal
         self.title("Dofus Craft Analyzer & Stuff Creator")
-        self.geometry("1400x860")
-        self.minsize(1180, 740)
+        self.geometry("1300x820")
+        self.minsize(1080, 680)
 
         # Ícone da Aplicação
         self._apply_icon()
@@ -207,8 +207,8 @@ class CraftAnalyzerApp(ctk.CTk):
         self.main_craft_content = ctk.CTkFrame(self.tab_container, fg_color="transparent")
         self.main_craft_content.grid(row=0, column=0, sticky="nsew")
 
-        # Coluna Esquerda: Pesquisa e Agrupamento por Categoria (360px)
-        left_col = ctk.CTkFrame(self.main_craft_content, width=360, fg_color="transparent")
+        # Coluna Esquerda: Pesquisa e Agrupamento por Categoria (320px)
+        left_col = ctk.CTkFrame(self.main_craft_content, width=320, fg_color="transparent")
         left_col.pack(side="left", fill="y", padx=(0, 8))
         left_col.pack_propagate(False)
 
@@ -222,15 +222,8 @@ class CraftAnalyzerApp(ctk.CTk):
         self.category_breakdown = CategoryBreakdown(left_col, height=220)
         self.category_breakdown.pack(fill="x", side="bottom")
 
-        # Coluna Central: Tabela de Ingredientes
-        center_col = ctk.CTkFrame(self.main_craft_content, fg_color="transparent")
-        center_col.pack(side="left", fill="both", expand=True, padx=(0, 8))
-
-        self.recipe_view = RecipeView(center_col)
-        self.recipe_view.pack(fill="both", expand=True)
-
-        # Coluna Direita: Painel de Resumo Financeiro (320px)
-        right_col = ctk.CTkFrame(self.main_craft_content, width=320, fg_color="transparent")
+        # Coluna Direita: Painel de Resumo Financeiro (300px) - PACK ANTES DO CENTRO!
+        right_col = ctk.CTkFrame(self.main_craft_content, width=300, fg_color="transparent")
         right_col.pack(side="right", fill="y")
         right_col.pack_propagate(False)
 
@@ -241,6 +234,13 @@ class CraftAnalyzerApp(ctk.CTk):
             on_sale_price_change=self.handle_sale_price_change
         )
         self.summary_panel.pack(fill="both", expand=True)
+
+        # Coluna Central: Tabela de Ingredientes (Expansível) - PACK DEPOIS PARA PREENCHER O MEIO!
+        center_col = ctk.CTkFrame(self.main_craft_content, fg_color="transparent")
+        center_col.pack(side="left", fill="both", expand=True, padx=(0, 8))
+
+        self.recipe_view = RecipeView(center_col)
+        self.recipe_view.pack(fill="both", expand=True)
 
         # 3. Aba de Melhores Lucros (Embutida no Programa)
         self.ranking_view = ProfitRankingView(

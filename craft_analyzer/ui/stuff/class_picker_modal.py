@@ -111,6 +111,14 @@ class ClassPickerModal(ctk.CTkToplevel):
                 except Exception:
                     pass
 
+            if not ctk_img:
+                from craft_analyzer.ui.image_manager import ImageManager
+                db_class_img = ImageManager.get_instance().get_class_image(cid)
+                if db_class_img:
+                    db_class_img.thumbnail((64, 64), Image.Resampling.LANCZOS)
+                    ctk_img = ctk.CTkImage(light_image=db_class_img, dark_image=db_class_img, size=db_class_img.size)
+                    self._images_cache.append(ctk_img)
+
             lbl_img = ctk.CTkLabel(card, text="" if ctk_img else "👤", image=ctk_img, width=64, height=64)
             lbl_img.pack(pady=(6, 2))
 
