@@ -32,24 +32,20 @@ def get_token():
     return ""
 
 TOKEN = get_token()
-TAG = "v1.0.2"
-TITLE = "Dofus Craft Analyzer v1.0.2 (Atualização Oficial)"
-DESCRIPTION = """## ⚔️ Dofus Craft Analyzer & Stuff Creator v1.0.2
+TAG = "v1.0.3"
+TITLE = "Dofus Craft Analyzer v1.0.3 (Atualização Oficial - Cotações Tal Kasha)"
+DESCRIPTION = """## ⚔️ Dofus Craft Analyzer & Stuff Creator v1.0.3
 
-Esta versão traz melhorias críticas de usabilidade, layout e desempenho:
+Esta versão traz a atualização oficial do banco de cotações e melhorias de sincronização:
 
-### 🚀 Novidades e Correções da Versão v1.0.2:
-* **Distribuição de Categorias Reestruturada:** Novo visual em duas linhas para cada categoria analítica, eliminando sobreposição de textos e garantindo exibição nítida e completa dos valores em Kamas e percentuais.
-* **Tabela de Ingredientes Otimizada:** Ajuste proporcional nas colunas para que todas as informações (incluindo preço unitário médio, custo total e status de estoque) caibam perfeitamente na tela em qualquer resolução sem corte horizontal.
-* **Mais Espaço e Menos Aperto:** A barra superior e o seletor de itens foram otimizados para oferecer mais altura útil de navegação e busca de receitas.
-* **Ícones 100% Offline e Embutidos:** Mais de 21.000 ícones de itens e símbolos das 19 classes agora vêm embutidos diretamente no banco de dados SQLite, funcionando para todos os usuários sem requisições de rede.
-* **Layout Responsivo Adaptável:** O painel de cálculos financeiros e o painel de atributos/resistências agora são exibidos imediatamente ao abrir o aplicativo em qualquer resolução de tela, sem necessidade de redimensionamento.
-* **Busca Instantânea em Memória:** Pesquisa de equipamentos do Stuff Creator com resposta ultra-rápida (0.1ms).
-* **Auto-Atualização Autônoma:** Ao abrir o programa, ele verifica atualizações e atualiza o executável automaticamente.
+### 🚀 Novidades da Versão v1.0.3:
+* **Cotações do Servidor Tal Kasha Incluídas:** 2.305 cotações oficiais do servidor **Tal Kasha** já embutidas e sincronizadas automaticamente ao abrir o aplicativo.
+* **Correção de Nomes no Servidor Kourial:** Nomes de itens padronizados com acentuação UTF-8 limpa mantendo todas as cotações intactas.
+* **Migração Automática de Banco Local:** Ao atualizar, o aplicativo importa automaticamente as cotações de novos servidores para o seu banco local sem perder suas configurações.
 
 ### 📥 Como Atualizar / Executar:
-* **Atualização Automática:** Se você já possui o programa aberto, basta aceitar o prompt de atualização ao iniciar.
-* **Download Manual:** Para novas instalações ou atualização manual, baixe **`DofusCraftAnalyzer_v1.0.2.zip`** abaixo.
+* **Atualização Automática:** Se você já possui o programa, basta aceitar o prompt de atualização ao iniciar.
+* **Download Manual:** Para novas instalações, baixe **`DofusCraftAnalyzer_v1.0.3.zip`** abaixo.
 """
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -130,7 +126,7 @@ def publish_to_repo(repo_name: str):
     for a in rel.get("assets", []):
         a_id = a.get("id")
         a_name = a.get("name")
-        if a_name in ["DofusCraftAnalyzer_v1.0.2.zip", "DofusCraftAnalyzer.exe"]:
+        if a_name in ["DofusCraftAnalyzer_v1.0.3.zip", "DofusCraftAnalyzer.exe"]:
             print(f"🗑️ Removendo asset antigo '{a_name}' (ID: {a_id})...")
             try:
                 make_request(f"https://api.github.com/repos/{repo_name}/releases/assets/{a_id}", method="DELETE")
@@ -138,8 +134,9 @@ def publish_to_repo(repo_name: str):
             except Exception as e:
                 print(f"  ⚠️ Aviso ao remover {a_name}: {e}")
     
-    zip_path = ROOT_DIR / "DofusCraftAnalyzer_v1.0.2.zip"
-    exe_path = ROOT_DIR / "DofusCraftAnalyzer.exe"
+    zip_path = ROOT_DIR / "DofusCraftAnalyzer_v1.0.3.zip"
+    dist_exe = ROOT_DIR / "dist" / "DofusCraftAnalyzer.exe"
+    exe_path = dist_exe if dist_exe.exists() else (ROOT_DIR / "DofusCraftAnalyzer.exe")
 
     print("\n[2/3] Enviando binários para a Release...")
     urls = []

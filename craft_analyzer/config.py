@@ -55,6 +55,30 @@ if bundled_db.exists() and BUNDLE_DIR != ROOT_DIR:
             if not _has_icons:
                 import shutil
                 shutil.copy2(bundled_db, DB_PATH)
+            else:
+                with sqlite3.connect(DB_PATH) as _conn:
+                    _local_srvs = {
+                        r[0] for r in _conn.execute("SELECT DISTINCT servidor FROM hdv_precos").fetchall()
+                    }
+                    _conn.execute("ATTACH DATABASE ? AS bundled", (str(bundled_db),))
+                    _bundled_srvs = {
+                        r[0] for r in _conn.execute("SELECT DISTINCT servidor FROM bundled.hdv_precos").fetchall()
+                    }
+                    _missing_srvs = _bundled_srvs - _local_srvs
+                    if _missing_srvs:
+                        for _srv in _missing_srvs:
+                            _conn.execute(
+                                """
+                                INSERT OR IGNORE INTO hdv_precos
+                                (item_id, servidor, nome_hdv, lote_1, lote_10, lote_100, lote_1000, data_atualizacao)
+                                SELECT item_id, servidor, nome_hdv, lote_1, lote_10, lote_100, lote_1000, data_atualizacao
+                                FROM bundled.hdv_precos
+                                WHERE servidor = ?
+                                """,
+                                (_srv,),
+                            )
+                        _conn.commit()
+                    _conn.execute("DETACH DATABASE bundled")
         except Exception:
             pass
 
